@@ -1,32 +1,19 @@
 #ifndef GARBLING_YAO_EVALUATOR_H
 #define GARBLING_YAO_EVALUATOR_H
 
-#include <cstddef>
-#include <string>
 #include <vector>
 
-#include "garbling/garbled_circuit.h"
+#include "garbling/evaluator_base.h"
 #include "garbling/yao/type.h"
-#include "type.h"
 
 namespace yao {
 
-class Evaluator {
+class Evaluator : public garbling::EvaluatorBase<GarbledCircuit> {
  public:
   std::vector<Label> Evaluate(
       const std::vector<Label>& g_input_labels,
       const std::vector<Label>& e_input_labels,
       std::size_t g_party_id, std::size_t e_party_id) const;
-
-  void LoadGarbledCircuit(const std::string& filename);
-  std::vector<Label> LoadInputLabels(const std::string& filename);
-
-  void ResetGarbledCircuit();
-  void ResetInputLabels();
-
- private:
-  GarbledCircuit garbled_circuit_;
-  bool garbled_circuit_loaded_ = false;
 };
 
 }  // namespace yao
