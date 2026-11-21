@@ -13,7 +13,7 @@
 #include "crypto/crypto_utils.h"
 #include "utils/file_utils.h"
 
-namespace basic_gc {
+namespace yao {
 
 namespace{
 
@@ -73,8 +73,11 @@ std::vector<Label> Evaluator::Evaluate(
     const auto key = crypto::DeriveKey(input_labels);
     bool has_valid_text = false;
     Label output_label{};
+
     for (const Ciphertext& text : gate.ciphertexts) {
-      const auto decrypted = crypto::Decrypt(key, text);
+      const Plaintext decrypted =
+          crypto::Decrypt<Plaintext, Ciphertext>(key, text);
+
       if (IsValidText(decrypted)) {
         std::copy(
             decrypted.begin(), decrypted.begin() + kLabelSize,

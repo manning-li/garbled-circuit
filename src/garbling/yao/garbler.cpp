@@ -9,10 +9,9 @@
 
 #include "circuit/evaluator.h"
 #include "crypto/crypto_utils.h"
-#include "crypto/label.h"
 #include "utils/file_utils.h"
 
-namespace basic_gc {
+namespace yao {
 
 void Garbler::GarbleCircuit(const circuit::Circuit& circuit) {
 
@@ -21,7 +20,7 @@ void Garbler::GarbleCircuit(const circuit::Circuit& circuit) {
   wire_labels_.clear();
   wire_labels_.reserve(circuit.num_wires);
   for (std::size_t i = 0; i < circuit.num_wires; ++i) {
-    wire_labels_.push_back(crypto::GenerateWireLabels());
+    wire_labels_.push_back(GenerateWireLabels());
   }
 
   garbled_circuit_ = {};
@@ -65,7 +64,12 @@ void Garbler::GarbleCircuit(const circuit::Circuit& circuit) {
               : wire_labels_[gate.output].one;
 
       const auto key = crypto::DeriveKey(input_labels);
-      const auto encrypted = crypto::Encrypt(key, output_label);
+
+      Plaintext plaintext{};  // Init with 0.
+      std::copy(output_label.begin(), output_label.end(), plaintext.begin());
+      const Ciphertext encrypted =
+          crypto::Encrypt<Plaintext, Ciphertext>(key, plaintext);
+
       garbled_gate.ciphertexts.push_back(encrypted);
     }
     garbled_circuit_.gates.push_back(std::move(garbled_gate));
@@ -182,4 +186,17 @@ std::vector<std::uint8_t> Garbler::DecodeOutputLabels(
   return outputs;
 }
 
-}  // namespace basic_gc
+WireLabels Garbler::GenerateWireLabels() {
+  WireLabels labels;
+
+  labels.zero = crypto::GenerateLabel();
+  labels.one = crypto::GenerateLabel();
+
+  while (labels.zero == labels.one) {
+    labels.one = crypto::GenerateLabel();
+  }
+
+  return labels;
+}
+
+}  // namespace yao

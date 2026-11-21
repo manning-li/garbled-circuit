@@ -4,7 +4,6 @@ add_executable(garbled_circuits
     circuit/evaluator.cpp
     test/tester.cpp
     utils/file_utils.cpp
-    crypto/label.cpp
     crypto/crypto_utils.cpp
     garbling/yao/garbler.cpp
     garbling/yao/evaluator.cpp

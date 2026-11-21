@@ -5,14 +5,12 @@
 #include <cstdint>
 #include <vector>
 
-#include "garbling/yao/garbler.h"
-#include "type.h"
+namespace test {
 
-namespace basic_gc {
-
+template <typename GarblerType>
 class RpcServer {
  public:
-  explicit RpcServer(Garbler& garbler) : garbler_(garbler) {}
+  explicit RpcServer(GarblerType& garbler) : garbler_(garbler) {}
 
   void Start(int port);
 
@@ -23,12 +21,12 @@ class RpcServer {
 
   void CloseSockets();
 
-  Garbler& garbler_;
+  GarblerType& garbler_;
 
   int server_socket_ = -1;
   int client_socket_ = -1;
 };
 
-}  // namespace basic_gc
+}  // namespace test
 
 #endif  // TEST_RPC_SERVER_H

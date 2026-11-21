@@ -5,11 +5,11 @@
 #include <string>
 #include <vector>
 
-#include "crypto/label.h"
-#include "garbling/yao/garbled_circuit.h"
+#include "garbling/garbled_circuit.h"
+#include "garbling/yao/type.h"
 #include "type.h"
 
-namespace basic_gc {
+namespace yao {
 
 class Evaluator {
  public:
@@ -29,6 +29,6 @@ class Evaluator {
   bool garbled_circuit_loaded_ = false;
 };
 
-}  // namespace basic_gc
+}  // namespace yao
 
 #endif  // GARBLING_YAO_EVALUATOR_H

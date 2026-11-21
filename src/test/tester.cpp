@@ -14,7 +14,6 @@
 #include "circuit/parser.h"
 #include "circuit/evaluator.h"
 #include "config.h"
-#include "crypto/label.h"
 #include "garbling/yao/evaluator.h"
 #include "garbling/yao/garbler.h"
 #include "test/rpc_client.h"
@@ -22,7 +21,7 @@
 #include "type.h"
 #include "utils/file_utils.h"
 
-namespace test{
+namespace test {
 
 namespace {
 
@@ -98,6 +97,12 @@ std::string BitsToHex(const std::vector<uint8_t>& bits) {
 
 }  // namespace
 
+void Run(const std::string& circuit_file, const std::string& sample_file) {
+  RunPlainCircuit(circuit_file, sample_file);
+  RunGarbledCircuit<yao::Garbler, yao::Evaluator>(
+      circuit_file, sample_file, "yao");
+}
+
 void RunPlainCircuit(
     const std::string& circuit_file, const std::string& sample_file) {
 
@@ -113,6 +118,7 @@ void RunPlainCircuit(
   std::size_t passed = 0;
   std::size_t failed = 0;
 
+  std::cout << "\n========== Plain Circuit ==========\n";
   std::cout << "Test starts: " << circuit_file << "\n";
 
   while (utils::GetNextLine(file, line)) {
@@ -163,8 +169,10 @@ void RunPlainCircuit(
   std::cout << "Failed: " << failed << "\n";
 }
 
-void RunBasicGC(
-    const std::string& circuit_file, const std::string& sample_file) {
+template <typename GarblerType, typename EvaluatorType>
+void RunGarbledCircuit(
+    const std::string& circuit_file, const std::string& sample_file,
+    const std::string& algorithm_name) {
 
   std::ifstream file(sample_file);
   if (!file.is_open()) {
@@ -180,10 +188,10 @@ void RunBasicGC(
     throw std::runtime_error("Only supports 2 parties.");
   }
 
-  basic_gc::Garbler garbler;
+  GarblerType garbler;
   garbler.GarbleCircuit(circuit);
 
-  basic_gc::RpcServer server(garbler);
+  test::RpcServer<GarblerType> server(garbler);
   std::thread server_thread([&server]() {
     server.Start(kRpcPort);
   });
@@ -191,10 +199,10 @@ void RunBasicGC(
   // Make sure that the server finished initilizaition, binding and listening.
   std::this_thread::sleep_for(std::chrono::seconds(1));
 
-  basic_gc::RpcClient client("127.0.0.1", kRpcPort);
+  test::RpcClient client("127.0.0.1", kRpcPort);
   client.Connect();
 
-  basic_gc::Evaluator evaluator;
+  EvaluatorType evaluator;
 
   client.RequestGarbledCircuit(kGarbledCircuitFile);
   evaluator.LoadGarbledCircuit(kGarbledCircuitFile);
@@ -204,6 +212,8 @@ void RunBasicGC(
   std::size_t passed = 0;
   std::size_t failed = 0;
 
+  std::cout << "\n========== Garbled Circuit: "
+            << algorithm_name << " ==========\n";
   std::cout << "Test starts: " << circuit_file << "\n";
 
   while (utils::GetNextLine(file, line)) {
@@ -265,5 +275,11 @@ void RunBasicGC(
   std::cout << "Passed: " << passed << "\n";
   std::cout << "Failed: " << failed << "\n";
 }
+
+template void RunGarbledCircuit<yao::Garbler, yao::Evaluator>(
+    const std::string&, const std::string&, const std::string&);
+
+// template void RunGarbledCircuit<pnp::Garbler, pnp::Evaluator>(
+//     const std::string&, const std::string&, const std::string&);
 
 }  // namespace test

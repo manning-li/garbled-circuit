@@ -8,7 +8,7 @@
 #include "test/rpc_server.h"
 #include "type.h"
 
-namespace basic_gc {
+namespace test {
 
 class RpcClient {
  public:
@@ -33,6 +33,6 @@ class RpcClient {
   int socket_ = -1;
 };
 
-}  // namespace basic_gc
+}  // namespace test
 
 #endif  // TEST_RPC_CLIENT_H

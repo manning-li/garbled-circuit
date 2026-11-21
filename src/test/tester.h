@@ -3,13 +3,17 @@
 
 #include <string>
 
-namespace test{
+namespace test {
+
+void Run(const std::string& circuit_file, const std::string& sample_file);
 
 void RunPlainCircuit(
     const std::string& circuit_file, const std::string& sample_file);
 
-void RunBasicGC(
-    const std::string& circuit_file, const std::string& sample_file);
+template <typename GarblerType, typename EvaluatorType>
+void RunGarbledCircuit(
+    const std::string& circuit_file, const std::string& sample_file,
+    const std::string& algorithm_name);
 
 }  // namespace test
 

@@ -12,7 +12,7 @@
 
 using namespace utils;
 
-namespace basic_gc {
+namespace test {
 
 void RpcClient::Connect() {
   if (socket_ >= 0) {
@@ -76,4 +76,4 @@ std::vector<std::uint8_t> RpcClient::RequestOutput(
   return output;
 }
 
-}  // namespace basic_gc
+}  // namespace test

@@ -5,10 +5,11 @@
 #include <vector>
 
 #include "circuit/circuit.h"
-#include "garbling/yao/garbled_circuit.h"
+#include "garbling/garbled_circuit.h"
+#include "garbling/yao/type.h"
 #include "type.h"
 
-namespace basic_gc {
+namespace yao {
 
 class Garbler {
  public:
@@ -31,11 +32,13 @@ class Garbler {
   std::vector<std::uint8_t> DecodeOutputLabels(
       const std::vector<Label>& output_labels) const;
 
- private:
+private:
+  WireLabels GenerateWireLabels();
+
   GarbledCircuit garbled_circuit_;
   std::vector<WireLabels> wire_labels_;
 };
 
-}  // namespace basic_gc
+}  // namespace yao
 
 #endif  // GARBLING_YAO_GARBLER_H

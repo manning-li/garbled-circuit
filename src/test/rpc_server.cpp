@@ -15,16 +15,18 @@
 #include <string>
 #include <vector>
 
+#include "garbling/yao/garbler.h"
 #include "utils/rpc_utils.h"
 
 using namespace utils;
 
-namespace basic_gc {
+namespace test {
 
 constexpr char kGarbledCircuitFile[] = "server_garbled_circuit.bin";
 constexpr char kInputLabelsFile[] = "server_input_labels.bin";
 
-void RpcServer::Start(int port) {
+template <typename GarblerType>
+void RpcServer<GarblerType>::Start(int port) {
   server_socket_ = socket(AF_INET, SOCK_STREAM, 0);
   if (server_socket_ < 0) {
     throw std::runtime_error("Failed to create server socket.");
@@ -87,7 +89,8 @@ void RpcServer::Start(int port) {
 // Send format:
 // 1. Size of server_garbled_circuit.bin (uint64_t);
 // 2. server_garbled_circuit.bin.
-void RpcServer::SendGarbledCircuit() {
+template <typename GarblerType>
+void RpcServer<GarblerType>::SendGarbledCircuit() {
   garbler_.SaveGarbledCircuit(kGarbledCircuitFile);
   SendFile(client_socket_, kGarbledCircuitFile);
 }
@@ -100,7 +103,8 @@ void RpcServer::SendGarbledCircuit() {
 // Send format:
 // 1. Size of server_input_labels.bin;
 // 2. server_input_labels.bin.
-void RpcServer::SendInputLabels() {
+template <typename GarblerType>
+void RpcServer<GarblerType>::SendInputLabels() {
   const std::uint64_t party_id = ReceiveUint64(client_socket_);
   const std::uint64_t num_inputs = ReceiveUint64(client_socket_);
 
@@ -123,7 +127,8 @@ void RpcServer::SendInputLabels() {
 // Send format:
 // 1. Number of output (uint64_t);
 // 2. Output bits (vector<uint8_t>).
-void RpcServer::SendOutput() {
+template <typename GarblerType>
+void RpcServer<GarblerType>::SendOutput() {
   const std::uint64_t num_labels = ReceiveUint64(client_socket_);
   const std::size_t s_num = static_cast<std::size_t>(num_labels);
 
@@ -138,7 +143,8 @@ void RpcServer::SendOutput() {
   SendAll(client_socket_, output.data(), output.size());
 }
 
-void RpcServer::CloseSockets() {
+template <typename GarblerType>
+void RpcServer<GarblerType>::CloseSockets() {
   if (client_socket_ >= 0) {
     close(client_socket_);
     client_socket_ = -1;
@@ -150,4 +156,7 @@ void RpcServer::CloseSockets() {
   }
 }
 
-}  // namespace basic_gc
+template class RpcServer<yao::Garbler>;
+// template class RpcServer<pnp::Garbler>;
+
+}  // namespace test
