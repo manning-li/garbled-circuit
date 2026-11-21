@@ -14,6 +14,8 @@
 #include "circuit/parser.h"
 #include "circuit/evaluator.h"
 #include "config.h"
+#include "garbling/pnp/evaluator.h"
+#include "garbling/pnp/garbler.h"
 #include "garbling/yao/evaluator.h"
 #include "garbling/yao/garbler.h"
 #include "test/rpc_client.h"
@@ -100,7 +102,9 @@ std::string BitsToHex(const std::vector<uint8_t>& bits) {
 void Run(const std::string& circuit_file, const std::string& sample_file) {
   RunPlainCircuit(circuit_file, sample_file);
   RunGarbledCircuit<yao::Garbler, yao::Evaluator>(
-      circuit_file, sample_file, "yao");
+      circuit_file, sample_file, "Yao");
+  RunGarbledCircuit<pnp::Garbler, pnp::Evaluator>(
+      circuit_file, sample_file, "Point and Permutation");
 }
 
 void RunPlainCircuit(
@@ -279,7 +283,7 @@ void RunGarbledCircuit(
 template void RunGarbledCircuit<yao::Garbler, yao::Evaluator>(
     const std::string&, const std::string&, const std::string&);
 
-// template void RunGarbledCircuit<pnp::Garbler, pnp::Evaluator>(
-//     const std::string&, const std::string&, const std::string&);
+template void RunGarbledCircuit<pnp::Garbler, pnp::Evaluator>(
+    const std::string&, const std::string&, const std::string&);
 
 }  // namespace test

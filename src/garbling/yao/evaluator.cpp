@@ -58,12 +58,13 @@ std::vector<Label> Evaluator::Evaluate(
 
   for (const auto& gate : garbled_circuit_.gates) {
     std::vector<Label> input_labels;
-    for (std::size_t input : gate.inputs) {
-      if (!wires[input].has_value()) {
+    for (std::size_t wire_index : gate.inputs) {
+      if (!wires[wire_index].has_value()) {
         throw std::runtime_error(
-            "Input wire not assigned: wires[" + std::to_string(input) + "].");
+            "Input wire not assigned: wires[" + std::to_string(wire_index) 
+            + "].");
       }
-      input_labels.push_back(*wires[input]);
+      input_labels.push_back(*wires[wire_index]);
     }
 
     const auto key = crypto::DeriveKey(input_labels);

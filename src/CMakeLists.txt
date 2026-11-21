@@ -1,15 +1,22 @@
 add_executable(garbled_circuits
     main.cpp
-    circuit/parser.cpp
+
     circuit/evaluator.cpp
-    test/tester.cpp
-    utils/file_utils.cpp
+    circuit/parser.cpp
+
     crypto/crypto_utils.cpp
-    garbling/yao/garbler.cpp
+
+    garbling/pnp/evaluator.cpp
+    garbling/pnp/garbler.cpp
     garbling/yao/evaluator.cpp
+    garbling/yao/garbler.cpp
+
+    utils/file_utils.cpp
+    utils/rpc_utils.cpp
+
     test/rpc_client.cpp
     test/rpc_server.cpp
-    utils/rpc_utils.cpp
+    test/tester.cpp
 )
 
 target_include_directories(garbled_circuits PRIVATE

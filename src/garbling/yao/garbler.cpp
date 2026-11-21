@@ -48,8 +48,8 @@ void Garbler::GarbleCircuit(const circuit::Circuit& circuit) {
             static_cast<std::uint8_t>((row_index >> i) & 1);
 
         input_values.push_back(bit);
-        const std::size_t wire = garbled_gate.inputs[i];
-        const WireLabels& labels = wire_labels_[wire];
+        const std::size_t wire_index = garbled_gate.inputs[i];
+        const WireLabels& labels = wire_labels_[wire_index];
         input_labels.push_back(bit == 0 ? labels.zero : labels.one);
       }
 
