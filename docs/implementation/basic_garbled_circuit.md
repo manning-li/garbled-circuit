@@ -11,11 +11,37 @@
 - Store the resulting ciphertext in the garbled table.
 
 #### Transferring
-1. Save circuit and gabrler's input labels into .bin files, transfer to evaluator.
-2. Evaluator get labels corresponding to its input via Oblivious Transfer. (todo)
+1. Save garbled circuit and gabrler's input labels into .bin files, transfer to evaluator.
+2. Evaluator get labels corresponding to its input via Oblivious Transfer.
 
 #### Evaluating
-(todo)
+1. Read circuit and garbler inputs from .bin files.
+2. Evaluate each gate using the available input labels:
+- Derive the AES key from the input labels using HKDF-SHA256.
+- Decrypt the corresponding ciphertext in the garbled table.
+- Obtain the output label if the decryption is valid.
+3. Decode the final output labels into the original output bits.
+
+### Wire Index
+
+All data structures share the same wire index.
+
+```
+    Bristol Fashion File (Assigned wire_idx for each wire)
+                          |
+                          v
+        vector<uint8_t> wires (index = wire_idx)
+                          |
+                          |
+                    +-----+------+
+                    |            |
+                    v            v
+                Garbler      Evaluator
+                    |            |
+                    v            v
+        vector<WireLabels>  std::vector<Label>
+            wire_labels         wires
+```
 
 ### File Structure
 

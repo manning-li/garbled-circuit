@@ -15,5 +15,6 @@ docs/**/*.toc
 docs/**/*.synctex.gz
 docs/**/*.lof
 docs/**/*.lot
+docs/**/*.nlo
 
 *.bin

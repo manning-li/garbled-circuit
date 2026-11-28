@@ -1,0 +1,84 @@
+%% ----------------------------------------------------------------
+%% Thesis.tex -- main
+%% ---------------------------------------------------------------- 
+
+\documentclass[a4paper, 10pt, oneside]{memoir}
+%% Use the option citeauthor to be able to use citet. The default cite will still work.
+\usepackage[citeauthor]{basilea}
+\usepackage{simplebnf}      % BNF grammar formatting.
+\usepackage{listings}      
+\usepackage{amsmath}
+% \setlength{\parskip}{\baselineskip} 
+\usepackage{xparse}
+\usepackage{algorithm}      % For the algorithm float environment
+\usepackage{algpseudocode}  % For pseudocode syntax
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds}
+
+% Define a custom command for the compiler transformation figure
+
+
+%% ----------------------------------------------------------------
+
+\title				{}
+\thesistype			{}
+
+\department 		{Department of Mathematics and Computer Science}
+\faculty			{Natural Science Faculty of the University of Basel}
+\research		    {Computer Networks \\ https://cn.dmi.unibas.ch}
+
+\examiner    		{}
+\supervisor  		{}
+
+\authors     		{}
+\email				{}
+\immatriculnr		{}
+
+\date				{}
+
+% switch here for the german logo to logo-de
+\ulogo				{Template/logo-en} 
+
+
+%% ----------------------------------------------------------------
+\begin{document}
+
+% for english use \selectlanguage{english}, for german use \selectlanguage{ngerman}
+\selectlanguage{english}
+
+\thesisfront
+\maketitle
+\pagestyle{thesis}
+%% ----------------------------------------------------------------
+% \input{./Front/Acknowledgment}
+%% ----------------------------------------------------------------
+% \input{./Front/Abstract}
+%% ----------------------------------------------------------------
+\thesistoc
+%% ----------------------------------------------------------------
+%\thesisnomencl
+%% ----------------------------------------------------------------
+\thesismain
+% \input{./Chapters/Chapter1}  % Introduction
+\input{./Chapters/Chapter2}  % Background
+% \input{./Chapters/Chapter3}  % Implementation
+% \input{./Chapters/Chapter4}  % Evaluation
+% \input{./Chapters/Chapter5}  % Discussion
+% \input{./Chapters/Chapter6}  % Conclusion
+%\input{./Chapters/Chapter7}
+%% ----------------------------------------------------------------
+\thesisappendix
+\thesisbib
+% \input{./Back/UseOfAI}
+% \begin{appendices}
+% 	\input{./Back/AppendixA}
+% \end{appendices}
+%% ----------------------------------------------------------------
+\thesisback
+% \includepdf{./Back/wissensch_Redlichkeit_E_09-2025.pdf}
+%% ----------------------------------------------------------------
+\end{document}
+%% ----------------------------------------------------------------
