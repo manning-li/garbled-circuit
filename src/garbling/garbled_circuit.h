@@ -11,22 +11,17 @@
 
 namespace garbling {
 
-template <typename CiphertextType>
-struct GarbledGate {
+struct GarbledGateBase {
   std::vector<std::size_t> inputs;  // Input wire indices, except for
                                     // EQ gate: inputs[0] is constant value.
   std::size_t output;
-  std::vector<CiphertextType> ciphertexts;
 };
 
-template <typename CiphertextType>
-struct GarbledCircuit {
+struct GarbledCircuitBase {
   std::size_t num_gates;
   std::size_t num_wires;
   std::vector<std::size_t> input_sizes;
   std::vector<std::size_t> output_sizes;
-
-  std::vector<GarbledGate<CiphertextType>> gates;
 
   std::size_t GetNumInputs() const {
     return std::accumulate(

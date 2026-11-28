@@ -10,6 +10,8 @@ add_executable(garbled_circuits
     garbling/pnp/garbler.cpp
     garbling/yao/evaluator.cpp
     garbling/yao/garbler.cpp
+    garbling/evaluator_base.cpp
+    garbling/garbler_base.cpp
 
     utils/file_utils.cpp
     utils/rpc_utils.cpp

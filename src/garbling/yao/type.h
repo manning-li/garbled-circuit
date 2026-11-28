@@ -6,11 +6,16 @@
 
 namespace yao {
 
-using GarbledGate = garbling::GarbledGate<Ciphertext32>;
-using GarbledCircuit = garbling::GarbledCircuit<Ciphertext32>;
-
 using Ciphertext = Ciphertext32;
 using Plaintext = Plaintext32;
+
+struct GarbledGate : public garbling::GarbledGateBase {
+  std::vector<Ciphertext> ciphertexts;
+};
+
+struct GarbledCircuit : public garbling::GarbledCircuitBase {
+  std::vector<GarbledGate> gates;
+};
 
 }  // namespace yao
 

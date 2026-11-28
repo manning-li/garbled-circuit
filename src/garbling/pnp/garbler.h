@@ -8,12 +8,14 @@
 
 namespace pnp {
 
-class Garbler : public garbling::GarblerBase<GarbledCircuit> {
+class Garbler : public garbling::GarblerBase {
  public:
+  Garbler() { garbled_circuit_ = std::make_unique<GarbledCircuit>(); }
   void GarbleCircuit(const circuit::Circuit& circuit);
 
  private:
   WireLabels GenerateWireLabels();
+  void SaveGates(std::ofstream& file) const override;
 };
 
 }  // namespace pnp

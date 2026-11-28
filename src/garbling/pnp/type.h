@@ -6,11 +6,16 @@
 
 namespace pnp {
 
-using GarbledGate = garbling::GarbledGate<Ciphertext16>;
-using GarbledCircuit = garbling::GarbledCircuit<Ciphertext16>;
-
 using Ciphertext = Ciphertext16;
 using Plaintext = Plaintext16;
+
+struct GarbledGate : public garbling::GarbledGateBase {
+  std::vector<Ciphertext> ciphertexts;
+};
+
+struct GarbledCircuit : public garbling::GarbledCircuitBase {
+  std::vector<GarbledGate> gates;
+};
 
 }  // namespace pnp
 

@@ -27,7 +27,7 @@ namespace test {
 
 namespace {
 
-constexpr char kGarbledCircuitFile[] = "garbled_circuit.bin";
+// constexpr char kGarbledCircuitFile[] = "garbled_circuit.bin";
 constexpr char kGarblerInputLabelsFile[] = "g_input_labels.bin";
 constexpr char kEvaluatorInputLabelsFile[] = "e_input_labels.bin";
 constexpr int kRpcPort = 5001;
@@ -97,14 +97,18 @@ std::string BitsToHex(const std::vector<uint8_t>& bits) {
   return hex;
 }
 
+std::string GetGarbledCircuitFile(const std::string& algorithm_name) {
+  return "garbled_circuit_" + algorithm_name + ".bin";
+}
+
 }  // namespace
 
 void Run(const std::string& circuit_file, const std::string& sample_file) {
   RunPlainCircuit(circuit_file, sample_file);
   RunGarbledCircuit<yao::Garbler, yao::Evaluator>(
-      circuit_file, sample_file, "Yao");
+      circuit_file, sample_file, "yao");
   RunGarbledCircuit<pnp::Garbler, pnp::Evaluator>(
-      circuit_file, sample_file, "Point and Permutation");
+      circuit_file, sample_file, "pnp");
 }
 
 void RunPlainCircuit(
@@ -208,16 +212,17 @@ void RunGarbledCircuit(
 
   EvaluatorType evaluator;
 
-  client.RequestGarbledCircuit(kGarbledCircuitFile);
-  evaluator.LoadGarbledCircuit(kGarbledCircuitFile);
+  const std::string garbled_circuit_file =
+      GetGarbledCircuitFile(algorithm_name);
+  client.RequestGarbledCircuit(garbled_circuit_file);
+  evaluator.LoadGarbledCircuit(garbled_circuit_file);
 
   std::istringstream line;
   std::size_t line_number = 0;
   std::size_t passed = 0;
   std::size_t failed = 0;
 
-  std::cout << "\n========== Garbled Circuit: "
-            << algorithm_name << " ==========\n";
+  std::cout << "\nGarbled Circuit: " << algorithm_name << "\n";
   std::cout << "Test starts: " << circuit_file << "\n";
 
   while (utils::GetNextLine(file, line)) {

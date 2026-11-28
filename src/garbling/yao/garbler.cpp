@@ -7,6 +7,7 @@
 
 #include "circuit/evaluator.h"
 #include "crypto/crypto_utils.h"
+#include "utils/file_utils.h"
 
 namespace yao {
 
@@ -20,12 +21,13 @@ void Garbler::GarbleCircuit(const circuit::Circuit& circuit) {
     wire_labels_.push_back(GenerateWireLabels());
   }
 
-  garbled_circuit_ = {};
-  garbled_circuit_.num_gates = circuit.num_gates;
-  garbled_circuit_.num_wires = circuit.num_wires;
-  garbled_circuit_.input_sizes = circuit.input_sizes;
-  garbled_circuit_.output_sizes = circuit.output_sizes;
-  garbled_circuit_.gates.reserve(circuit.num_gates);
+  auto& garbled_circuit = static_cast<GarbledCircuit&>(*garbled_circuit_);
+  garbled_circuit = GarbledCircuit{};
+  garbled_circuit.num_gates = circuit.num_gates;
+  garbled_circuit.num_wires = circuit.num_wires;
+  garbled_circuit.input_sizes = circuit.input_sizes;
+  garbled_circuit.output_sizes = circuit.output_sizes;
+  garbled_circuit.gates.reserve(circuit.num_gates);
 
   // Iterate gates and generate its garbled table (ciphertexts).
 
@@ -69,7 +71,7 @@ void Garbler::GarbleCircuit(const circuit::Circuit& circuit) {
 
       garbled_gate.ciphertexts.push_back(encrypted);
     }
-    garbled_circuit_.gates.push_back(std::move(garbled_gate));
+    garbled_circuit.gates.push_back(std::move(garbled_gate));
   }
 }
 
@@ -84,6 +86,22 @@ WireLabels Garbler::GenerateWireLabels() {
   }
 
   return labels;
+}
+
+void Garbler::SaveGates(std::ofstream& file) const {
+  const auto& circuit = static_cast<const GarbledCircuit&>(*garbled_circuit_);
+
+  for (const auto& gate : circuit.gates) {
+    utils::WriteSize32(file, gate.inputs.size());
+    for (std::size_t wire : gate.inputs) {
+      utils::WriteUint64(file, wire);
+    }
+    utils::WriteUint64(file, gate.output);
+    utils::WriteSize32(file, gate.ciphertexts.size());
+    for (const auto& text : gate.ciphertexts) {
+      file.write(reinterpret_cast<const char*>(text.data()), text.size());
+    }
+  }
 }
 
 }  // namespace yao

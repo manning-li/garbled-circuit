@@ -9,11 +9,15 @@
 
 namespace garbling {
 
-template <typename GarbledCircuitType>
 class GarblerBase {
  public:
-  const GarbledCircuitType& GetGarbledCircuit() const {
-    return garbled_circuit_;
+  virtual ~GarblerBase() = default;
+
+  const GarbledCircuitBase& GetGarbledCircuit() const {
+    return *garbled_circuit_;
+  }
+  const GarbledCircuitBase* GetGarbledCircuitPtr() const {
+    return garbled_circuit_.get();
   }
 
   std::vector<Label> GetInputLabels(
@@ -31,12 +35,12 @@ class GarblerBase {
       const std::vector<Label>& output_labels) const;
 
  protected:
-  GarbledCircuitType garbled_circuit_;
+  virtual void SaveGates(std::ofstream& file) const = 0;
+
+  std::unique_ptr<GarbledCircuitBase> garbled_circuit_;
   std::vector<WireLabels> wire_labels_;
 };
 
 }  // namespace garbling
-
-#include "garbling/garbler_base.tpp"
 
 #endif  // GARBLING_GARBLER_BASE_H
