@@ -6,6 +6,8 @@ add_executable(garbled_circuits
 
     crypto/crypto_utils.cpp
 
+    garbling/grr3_pnp/evaluator.cpp
+    garbling/grr3_pnp/garbler.cpp
     garbling/pnp/evaluator.cpp
     garbling/pnp/garbler.cpp
     garbling/yao/evaluator.cpp

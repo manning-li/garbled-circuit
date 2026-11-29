@@ -14,6 +14,8 @@
 #include "circuit/parser.h"
 #include "circuit/evaluator.h"
 #include "config.h"
+#include "garbling/grr3_pnp/evaluator.h"
+#include "garbling/grr3_pnp/garbler.h"
 #include "garbling/pnp/evaluator.h"
 #include "garbling/pnp/garbler.h"
 #include "garbling/yao/evaluator.h"
@@ -109,6 +111,8 @@ void Run(const std::string& circuit_file, const std::string& sample_file) {
       circuit_file, sample_file, "yao");
   RunGarbledCircuit<pnp::Garbler, pnp::Evaluator>(
       circuit_file, sample_file, "pnp");
+  RunGarbledCircuit<grr3_pnp::Garbler, grr3_pnp::Evaluator>(
+      circuit_file, sample_file, "grr3_pnp");
 }
 
 void RunPlainCircuit(
@@ -126,7 +130,7 @@ void RunPlainCircuit(
   std::size_t passed = 0;
   std::size_t failed = 0;
 
-  std::cout << "\n========== Plain Circuit ==========\n";
+  std::cout << "\nPlain Circuit\n";
   std::cout << "Test starts: " << circuit_file << "\n";
 
   while (utils::GetNextLine(file, line)) {
@@ -222,7 +226,7 @@ void RunGarbledCircuit(
   std::size_t passed = 0;
   std::size_t failed = 0;
 
-  std::cout << "\nGarbled Circuit: " << algorithm_name << "\n";
+  std::cout << "\nGarbled Circuit [" << algorithm_name << "]\n";
   std::cout << "Test starts: " << circuit_file << "\n";
 
   while (utils::GetNextLine(file, line)) {
@@ -289,6 +293,9 @@ template void RunGarbledCircuit<yao::Garbler, yao::Evaluator>(
     const std::string&, const std::string&, const std::string&);
 
 template void RunGarbledCircuit<pnp::Garbler, pnp::Evaluator>(
+    const std::string&, const std::string&, const std::string&);
+
+template void RunGarbledCircuit<grr3_pnp::Garbler, grr3_pnp::Evaluator>(
     const std::string&, const std::string&, const std::string&);
 
 }  // namespace test

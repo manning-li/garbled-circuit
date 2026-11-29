@@ -37,13 +37,13 @@ void Garbler::GarbleCircuit(const circuit::Circuit& circuit) {
     garbled_gate.output = gate.output;
 
     const std::size_t num_inputs = garbled_gate.inputs.size();
-    const std::size_t num_rows = 
+    const std::size_t num_combinations = 
         gate.type == circuit::GateType::EQ ? 0 : (1U << num_inputs);  // 2^n
     
-    garbled_gate.ciphertexts.resize(num_rows);
+    garbled_gate.ciphertexts.resize(num_combinations);
 
     // TODO: Support EQ gate.
-    for (std::size_t row_index = 0; row_index < num_rows; ++row_index) {
+    for (std::size_t row_index = 0; row_index < num_combinations; ++row_index) {
       std::vector<std::uint8_t> input_values;
       std::vector<Label> input_labels;
       std::size_t permutation_index = 0;
@@ -51,8 +51,8 @@ void Garbler::GarbleCircuit(const circuit::Circuit& circuit) {
       for (std::size_t i = 0; i < num_inputs; ++i) {
         const std::uint8_t bit =
             static_cast<std::uint8_t>((row_index >> i) & 1);
-
         input_values.push_back(bit);
+
         const std::size_t wire_index = garbled_gate.inputs[i];
         const WireLabels& labels = wire_labels_[wire_index];
         input_labels.push_back(bit == 0 ? labels.zero : labels.one);
@@ -88,11 +88,8 @@ WireLabels Garbler::GenerateWireLabels() {
   labels.zero = crypto::GenerateLabel();
   labels.one = crypto::GenerateLabel();
 
-  // TODO:
-  std::uint8_t permutation_bit = labels.zero[0] & 1;
-  permutation_bit = 1 - permutation_bit;
-  labels.one[0] = labels.one[0] & ~1;
-  labels.one[0] = labels.one[0] | permutation_bit;
+  const std::uint8_t one_label_permutation_bit = (labels.zero[0] & 1) ^ 1;
+  labels.one[0] = (labels.one[0] & ~1) | one_label_permutation_bit;
 
   return labels;
 }
