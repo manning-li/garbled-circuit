@@ -6,7 +6,7 @@
 
 #include "utils/file_utils.h"
 
-namespace circuit{
+namespace circuit {
 
 namespace {
 

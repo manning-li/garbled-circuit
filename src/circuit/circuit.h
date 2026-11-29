@@ -1,5 +1,5 @@
-#ifndef CIRCUIT_H
-#define CIRCUIT_H
+#ifndef CIRCUIT_CIRCUIT_H
+#define CIRCUIT_CIRCUIT_H
 
 #include <cstddef>
 #include <numeric>
@@ -42,4 +42,4 @@ struct Circuit {
 
 }  // namespace circuit
 
-#endif // CIRCUIT_H
+#endif // CIRCUIT_CIRCUIT_H

@@ -1,12 +1,12 @@
-#ifndef EVALUATOR_H
-#define EVALUATOR_H
+#ifndef CIRCUIT_EVALUATOR_H
+#define CIRCUIT_EVALUATOR_H
 
 #include "circuit/circuit.h"
 
 #include <cstdint>
 #include <vector>
 
-namespace circuit{
+namespace circuit {
 
 std::uint8_t EvaluateGate(
     const Gate& gate,
@@ -18,4 +18,4 @@ std::vector<std::uint8_t> EvaluateCircuit(
 
 }  // namespace circuit
 
-#endif  // EVALUATOR_H
+#endif  // CIRCUIT_EVALUATOR_H

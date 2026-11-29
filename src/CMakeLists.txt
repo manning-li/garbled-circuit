@@ -1,6 +1,7 @@
 add_executable(garbled_circuits
     main.cpp
 
+    circuit/dot_generator.cpp
     circuit/evaluator.cpp
     circuit/parser.cpp
 

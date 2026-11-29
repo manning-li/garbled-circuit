@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-namespace circuit{
+namespace circuit {
 
 namespace{
 
