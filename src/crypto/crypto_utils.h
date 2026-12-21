@@ -76,6 +76,9 @@ PlaintextType Decrypt(const AesKey& key, const CiphertextType& ciphertext) {
   return plaintext;
 }
 
+Label XorLabels(const Label& a, const Label& b);
+Label Hash(const Label& label, std::uint64_t tweak);
+
 }  // namespace crypto
 
 #endif // CRYPTO_UTILS_H

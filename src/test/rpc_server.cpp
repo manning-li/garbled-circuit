@@ -15,8 +15,7 @@
 #include <string>
 #include <vector>
 
-#include "garbling/grr3_pnp/garbler.h"
-#include "garbling/pnp/garbler.h"
+#include "garbling/optimized/garbler.h"
 #include "garbling/yao/garbler.h"
 #include "utils/rpc_utils.h"
 
@@ -159,7 +158,6 @@ void RpcServer<GarblerType>::CloseSockets() {
 }
 
 template class RpcServer<yao::Garbler>;
-template class RpcServer<pnp::Garbler>;
-template class RpcServer<grr3_pnp::Garbler>;
+template class RpcServer<optimized::Garbler>;
 
 }  // namespace test

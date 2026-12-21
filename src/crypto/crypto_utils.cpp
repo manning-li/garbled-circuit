@@ -8,6 +8,7 @@
 namespace crypto {
 
 constexpr char kInfo[] = "gc";
+constexpr AesKey kFixedAesKeyForHalfGate{};
 
 AesKey DeriveKey(const std::vector<Label>& input_labels) {
   std::vector<std::uint8_t> material;
@@ -64,6 +65,51 @@ Label GenerateLabel() {
   }
 
   return label;
+}
+
+Label XorLabels(const Label& a, const Label& b) {
+  Label result{};
+  for (std::size_t i = 0; i < result.size(); ++i) {
+    result[i] = a[i] ^ b[i];
+  }
+  return result;
+}
+
+// This implementation follows the construction in Zahur et al., "Two Halves 
+// Make a Whole: Reducing Data Transfer in Garbled Circuits using Half Gates", 
+// EUROCRYPT 2015.
+//
+// H(label, tweak) = AES_k(2 * label xor tweak) xor (2 * label xor tweak).
+// 2 * label: transforms the original label in the finite field GF(2 ^ 128),
+//            which is defined using the irreducible polynomial
+//            p(x) = x^128 + x^7 + x^2 + x + 1.
+// tweak: distinguishes different purposes.
+// AES_k: is used as the permutation function。
+// AES with a fixed key is used to instantiate the permutation.
+Label Hash(const Label& label, std::uint64_t tweak) {
+  Label input{};
+
+  // Compute input = 2 * label.
+  for (std::size_t i = 0; i < label.size(); ++i) {
+    input[i] = static_cast<std::uint8_t>(label[i] << 1);  // Move bytes.
+    if (i > 0) {
+      input[i] |= label[i - 1] >> 7;
+    }
+  }
+
+  // Reduce modulo p(x) if x^128 exists.
+  if (label.back() & 0x80) {
+    input[0] ^= 0x87;  // represents x^7 + x^2 + x + 1, derived from p(x).
+  }
+
+  // Compute input = input (128 bits) xor (0^64 || tweak (64 bits)).
+  for (std::size_t i = 0; i < sizeof(tweak); ++i) {
+    input[i] ^= static_cast<std::uint8_t>(tweak & 0xFF);
+    tweak >>= 8;
+  }
+
+  const Label encrypted = Encrypt<Label, Label>(kFixedAesKeyForHalfGate, input);
+  return XorLabels(encrypted, input);
 }
 
 }

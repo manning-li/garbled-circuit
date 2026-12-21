@@ -64,6 +64,7 @@ Gate
 
 | Field | Type | Size |
 |---|---|---:|
+| type | uint32 | 4 bytes (optional) |
 | num_inputs | uint32 | 4 bytes |
 | inputs | uint64[] | num_inputs × 8 bytes |
 | output | uint64 | 8 bytes |

@@ -8,8 +8,7 @@
 namespace garbling {
 
 std::vector<Label> GarblerBase::GetInputLabels(
-    const std::vector<std::uint8_t>& inputs,
-    std::size_t party_id) const {
+    const std::vector<std::uint8_t>& inputs, std::size_t party_id) const {
   
   if (party_id >= garbled_circuit_->input_sizes.size()) {
     throw std::runtime_error("Invalid party id.");
@@ -63,10 +62,9 @@ void GarblerBase::SaveGarbledCircuit(const std::string& filename) const {
   }
 }
 
-void GarblerBase::SaveInputLabels(
-    const std::vector<Label>& labels, std::size_t party_id,
-    const std::string& filename) const {
-  
+void GarblerBase::SaveInputLabels(const std::vector<Label>& labels,
+                                  std::size_t party_id,
+                                  const std::string& filename) const {
   std::ofstream file(filename, std::ios::binary);
   if (!file.is_open()) {
     throw std::runtime_error("Failed to open input_labels.bin.");

@@ -14,10 +14,8 @@
 #include "circuit/parser.h"
 #include "circuit/evaluator.h"
 #include "config.h"
-#include "garbling/grr3_pnp/evaluator.h"
-#include "garbling/grr3_pnp/garbler.h"
-#include "garbling/pnp/evaluator.h"
-#include "garbling/pnp/garbler.h"
+#include "garbling/optimized/evaluator.h"
+#include "garbling/optimized/garbler.h"
 #include "garbling/yao/evaluator.h"
 #include "garbling/yao/garbler.h"
 #include "test/rpc_client.h"
@@ -29,7 +27,6 @@ namespace test {
 
 namespace {
 
-// constexpr char kGarbledCircuitFile[] = "garbled_circuit.bin";
 constexpr char kGarblerInputLabelsFile[] = "g_input_labels.bin";
 constexpr char kEvaluatorInputLabelsFile[] = "e_input_labels.bin";
 constexpr int kRpcPort = 5001;
@@ -99,25 +96,25 @@ std::string BitsToHex(const std::vector<uint8_t>& bits) {
   return hex;
 }
 
-std::string GetGarbledCircuitFile(const std::string& algorithm_name) {
-  return "garbled_circuit_" + algorithm_name + ".bin";
+std::string GetGarbledCircuitFile(optimized::Mode mode) {
+  return std::string("garbled_circuit_") +
+         std::string(optimized::ModeToString(mode)) + ".bin";
 }
 
 }  // namespace
 
-void Run(const std::string& circuit_file, const std::string& sample_file) {
+void RunAll(const std::string& circuit_file, const std::string& sample_file) {
   RunPlainCircuit(circuit_file, sample_file);
-  RunGarbledCircuit<yao::Garbler, yao::Evaluator>(
-      circuit_file, sample_file, "yao");
-  RunGarbledCircuit<pnp::Garbler, pnp::Evaluator>(
-      circuit_file, sample_file, "pnp");
-  RunGarbledCircuit<grr3_pnp::Garbler, grr3_pnp::Evaluator>(
-      circuit_file, sample_file, "grr3_pnp");
+  RunYaoGC(circuit_file, sample_file);
+  RunOptimizedGC(circuit_file, sample_file, optimized::Mode::kPnP);
+  RunOptimizedGC(circuit_file, sample_file, optimized::Mode::kGrr3);
+  RunOptimizedGC(circuit_file, sample_file, optimized::Mode::kFreeXor);
+  RunOptimizedGC(circuit_file, sample_file, optimized::Mode::kGrr3FreeXor);
+  RunOptimizedGC(circuit_file, sample_file, optimized::Mode::kHalfGates);
 }
 
-void RunPlainCircuit(
-    const std::string& circuit_file, const std::string& sample_file) {
-
+void RunPlainCircuit(const std::string& circuit_file,
+                     const std::string& sample_file) {
   std::ifstream file(sample_file);
   if (!file.is_open()) {
     throw std::runtime_error("Failed to open sample file: " + sample_file);
@@ -181,11 +178,7 @@ void RunPlainCircuit(
   std::cout << "Failed: " << failed << "\n";
 }
 
-template <typename GarblerType, typename EvaluatorType>
-void RunGarbledCircuit(
-    const std::string& circuit_file, const std::string& sample_file,
-    const std::string& algorithm_name) {
-
+void RunYaoGC(const std::string& circuit_file, const std::string& sample_file) {
   std::ifstream file(sample_file);
   if (!file.is_open()) {
     throw std::runtime_error("Failed to open sample file: " + sample_file);
@@ -200,10 +193,10 @@ void RunGarbledCircuit(
     throw std::runtime_error("Only supports 2 parties.");
   }
 
-  GarblerType garbler;
+  yao::Garbler garbler;
   garbler.GarbleCircuit(circuit);
 
-  test::RpcServer<GarblerType> server(garbler);
+  RpcServer server(garbler);
   std::thread server_thread([&server]() {
     server.Start(kRpcPort);
   });
@@ -211,13 +204,12 @@ void RunGarbledCircuit(
   // Make sure that the server finished initilizaition, binding and listening.
   std::this_thread::sleep_for(std::chrono::seconds(1));
 
-  test::RpcClient client("127.0.0.1", kRpcPort);
+  RpcClient client("127.0.0.1", kRpcPort);
   client.Connect();
 
-  EvaluatorType evaluator;
+  yao::Evaluator evaluator;
 
-  const std::string garbled_circuit_file =
-      GetGarbledCircuitFile(algorithm_name);
+  const std::string garbled_circuit_file = "garbled_circuit_yao.bin";
   client.RequestGarbledCircuit(garbled_circuit_file);
   evaluator.LoadGarbledCircuit(garbled_circuit_file);
 
@@ -226,7 +218,7 @@ void RunGarbledCircuit(
   std::size_t passed = 0;
   std::size_t failed = 0;
 
-  std::cout << "\nGarbled Circuit [" << algorithm_name << "]\n";
+  std::cout << "\nGarbled Circuit [yao]\n";
   std::cout << "Test starts: " << circuit_file << "\n";
 
   while (utils::GetNextLine(file, line)) {
@@ -289,13 +281,109 @@ void RunGarbledCircuit(
   std::cout << "Failed: " << failed << "\n";
 }
 
-template void RunGarbledCircuit<yao::Garbler, yao::Evaluator>(
-    const std::string&, const std::string&, const std::string&);
+void RunOptimizedGC(const std::string& circuit_file,
+                    const std::string& sample_file,
+                    optimized::Mode mode) {
+  std::ifstream file(sample_file);
+  if (!file.is_open()) {
+    throw std::runtime_error("Failed to open sample file: " + sample_file);
+  }
 
-template void RunGarbledCircuit<pnp::Garbler, pnp::Evaluator>(
-    const std::string&, const std::string&, const std::string&);
+  const circuit::Circuit circuit = circuit::ParseCircuit(circuit_file);
 
-template void RunGarbledCircuit<grr3_pnp::Garbler, grr3_pnp::Evaluator>(
-    const std::string&, const std::string&, const std::string&);
+  if (circuit.input_sizes.size() != 2) {
+    if (kDebug) {
+      std::cout << "Input parties: " << circuit.input_sizes.size() << "\n";
+    }
+    throw std::runtime_error("Only supports 2 parties.");
+  }
+
+  optimized::Garbler garbler(mode);
+  garbler.GarbleCircuit(circuit);
+
+  RpcServer<optimized::Garbler> server(garbler);
+  std::thread server_thread([&server]() {
+    server.Start(kRpcPort);
+  });
+
+  // Make sure that the server finished initilizaition, binding and listening.
+  std::this_thread::sleep_for(std::chrono::seconds(1));
+
+  RpcClient client("127.0.0.1", kRpcPort);
+  client.Connect();
+
+  optimized::Evaluator evaluator;
+
+  const std::string garbled_circuit_file = GetGarbledCircuitFile(mode);
+  client.RequestGarbledCircuit(garbled_circuit_file);
+  evaluator.LoadGarbledCircuit(garbled_circuit_file);
+
+  std::istringstream line;
+  std::size_t line_number = 0;
+  std::size_t passed = 0;
+  std::size_t failed = 0;
+
+  std::cout << "\nGarbled Circuit [" << optimized::ModeToString(mode) << "]\n";
+  std::cout << "Test starts: " << circuit_file << "\n";
+
+  while (utils::GetNextLine(file, line)) {
+    ++line_number;
+    if (line_number == 1) {  // Skip header.
+      continue;
+    }
+
+    const std::vector<std::string> fields = ParseFields(line);
+    const std::size_t num_input_parties = circuit.input_sizes.size();
+
+    if (fields.size() != num_input_parties + 1) {
+      throw std::runtime_error(
+          "Invalid fields, line " + std::to_string(line_number));
+    }
+
+    // Assume that garbler represents input party 1
+    // and evaluator represents input party 2.
+    std::vector<std::uint8_t> g_inputs =
+        HexToBits(fields[0], circuit.input_sizes[0]);
+    std::vector<std::uint8_t> e_inputs =
+        HexToBits(fields[1], circuit.input_sizes[1]);
+
+    client.RequestInputLabels(g_inputs, 0, kGarblerInputLabelsFile);
+    const auto g_input_labels =
+        evaluator.LoadInputLabels(kGarblerInputLabelsFile);
+    // TODO(low priority): Use OT instead.
+    client.RequestInputLabels(e_inputs, 1, kEvaluatorInputLabelsFile);
+    const auto e_input_labels =
+        evaluator.LoadInputLabels(kEvaluatorInputLabelsFile);
+
+    const std::vector<Label> output_labels = evaluator.Evaluate(
+        g_input_labels, e_input_labels, 0, 1);
+    // TODO(low priority): Use proper output decoding instead.
+    const std::vector<std::uint8_t> output =
+        client.RequestOutput(output_labels);
+
+    const std::vector<std::uint8_t> expected_output =
+        HexToBits(fields.back(), circuit.GetNumOutputs());
+
+    if (output == expected_output) {
+      ++passed;
+    } else {
+      ++failed;
+      std::cout << "[FAIL] Line: " << line_number << "\n";
+    }
+
+    if (kDebug) {
+      std::cout << "Line [" << line_number << "], expected_output: "
+                << fields.back() << ", output: " << BitsToHex(output) << "\n";
+    }
+  }
+
+  client.CloseSockets();
+  server_thread.join();
+
+  std::cout << "Results: \n";
+  std::cout << "Total cases: " << line_number - 1 << "\n";
+  std::cout << "Passed: " << passed << "\n";
+  std::cout << "Failed: " << failed << "\n";
+}
 
 }  // namespace test

@@ -20,16 +20,14 @@ class GarblerBase {
     return garbled_circuit_.get();
   }
 
-  std::vector<Label> GetInputLabels(
-      const std::vector<std::uint8_t>& inputs,
-      std::size_t party_id) const;
+  std::vector<Label> GetInputLabels(const std::vector<std::uint8_t>& inputs,
+                                    std::size_t party_id) const;
 
   void SaveGarbledCircuit(const std::string& filename) const;
 
-  void SaveInputLabels(
-      const std::vector<Label>& labels,
-      std::size_t party_id,
-      const std::string& filename) const;
+  void SaveInputLabels(const std::vector<Label>& labels,
+                       std::size_t party_id,
+                       const std::string& filename) const;
 
   std::vector<std::uint8_t> DecodeOutputLabels(
       const std::vector<Label>& output_labels) const;

@@ -1,27 +1,29 @@
 #include <exception>
 #include <iostream>
+#include <stdexcept>
 #include <string>
 
-#include "test/tester.h"
-
-// TODO: Move to test.
 #include "circuit/dot_generator.h"
 #include "circuit/parser.h"
-#include "garbling/yao/garbler.h"
-#include "garbling/yao/evaluator.h"
-#include "garbling/pnp/garbler.h"
-#include "garbling/pnp/evaluator.h"
-#include "garbling/grr3_pnp/garbler.h"
-#include "garbling/grr3_pnp/evaluator.h"
+#include "garbling/optimized/mode.h"
+#include "test/tester.h"
 
 int main(int argc, char* argv[]) {
-  if (argc < 3) {
+  if (argc < 2) {
     std::cerr << "Usage:\n"
-              << argv[0] << " visualize <circuit_file> <output_dot_file>\n"
-              << argv[0] << " evaluate <circuit_file> <sample_file>\n"
-              << argv[0] << " garble <circuit_file> <sample_file> <algorithm>\n"
-              << "  available algorithms: yao, pnp, grr3_pnp\n"
-              << argv[0] << " test <circuit_file> <sample_file>\n";
+              << argv[0] << " visualize <circuit_file.bf> <output_dot_file>\n"
+              << "      Visualize the circuit as a DOT graph.\n"
+              << argv[0] << " plain <circuit_file.bf> <sample_file>\n"
+              << "      Evaluate the plain circuit.\n"
+              << argv[0] << " yao <circuit_file.bf> <sample_file>\n"
+              << "      Evaluate the circuit using the basic Yao protocol.\n"
+              << argv[0]
+              << " optimized <circuit_file.bf> <sample_file> <algorithm>\n"
+              << "      Evaluate the circuit using an optimized Yao protocol.\n"
+              << "      Available algorithms: pnp, grr3, free_xor, "
+                 "grr3_free_xor, half_gates\n"
+              << argv[0] << " all <circuit_file.bf> <sample_file>\n"
+              << "      Run all implementations and compare their results.\n";
     return 1;
   }
 
@@ -32,40 +34,39 @@ int main(int argc, char* argv[]) {
       if (argc != 4) {
         throw std::runtime_error("Invalid params: visualize");
       }
-      // TODO: Move to test.
       const circuit::Circuit circuit = circuit::ParseCircuit(argv[2]);
       circuit::GenerateDotFile(circuit, argv[3]);
 
-    } else if (mode == "evaluate") {
+    } else if (mode == "plain") {
       if (argc != 4) {
-        throw std::runtime_error("Invalid params: evaluate");
+        throw std::runtime_error("Invalid params: plain");
       }
       test::RunPlainCircuit(argv[2], argv[3]);
 
-    } else if (mode == "garble") {
-      if (argc != 5) {
-        throw std::runtime_error("Invalid params: garble");
+    } else if (mode == "yao") {
+      if (argc != 4) {
+        throw std::runtime_error("Invalid params: yao");
       }
-      // TODO: Move to test.
-      const std::string algorithm = argv[4];
-      if (algorithm == "yao") {
-        test::RunGarbledCircuit<yao::Garbler, yao::Evaluator>(
-            argv[2], argv[3], algorithm);
-      } else if (algorithm == "pnp") {
-        test::RunGarbledCircuit<pnp::Garbler, pnp::Evaluator>(
-            argv[2], argv[3], algorithm);
-      } else if (algorithm == "grr3_pnp") {
-        test::RunGarbledCircuit<grr3_pnp::Garbler, grr3_pnp::Evaluator>(
-            argv[2], argv[3], algorithm);
-      } else {
-        throw std::runtime_error("Invalid algorithm: " + algorithm);
+      test::RunYaoGC(argv[2], argv[3]);
+
+    } else if (mode == "optimized") {
+      if (argc != 5) {
+        throw std::runtime_error("Invalid params: optimized");
+      }
+      const auto algorithm = optimized::ParseMode(argv[4]);
+
+      if (!algorithm.has_value()) {
+        throw std::runtime_error(
+            "Invalid algorithm: " + std::string(argv[4]));
       }
 
-    } else if (mode == "test") {
+      test::RunOptimizedGC(argv[2], argv[3], *algorithm);
+
+    } else if (mode == "all") {
       if (argc != 4) {
-        throw std::runtime_error("Invalid params: test");
+        throw std::runtime_error("Invalid params: all");
       }
-      test::Run(argv[2], argv[3]);
+      test::RunAll(argv[2], argv[3]);
 
     } else {
       throw std::runtime_error("Invalid mode: " + mode);
