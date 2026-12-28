@@ -195,8 +195,6 @@ void Garbler::GarbleHalfGate(const circuit::Gate& gate,
   Label mid_ciphertext = crypto::XorLabels(hash2_zero, hash2_one);
   const Label e_ciphertext = crypto::XorLabels(mid_ciphertext, input1.zero);
 
-  // output.zero = G_0 xor E_0, where
-  // 
   // G_0 = H(A_0) if p1 = 0,
   //     = H(A_1) xor (p2 * delta) if p1 = 1,
   // ==> G_a = H(A_a) xor (p1 * g_ciphertext)
@@ -206,6 +204,10 @@ void Garbler::GarbleHalfGate(const circuit::Gate& gate,
   //     = H(B_1) xor H(A_0) if p2 = 1,
   // ==> E_b = H(B_b) xor (p2 * (e_ciphertext xor A_0))
   // ==> E_0 = H(B_0) xor (p2 * (e_ciphertext xor A_0))
+  //
+  // output.zero = G_0 xor E_0, where
+  //             = H(A_0) xor (p1 * g_ciphertext) xor 
+  //               H(B_0) xor (p2 * (e_ciphertext xor A_0))
   output.zero = crypto::XorLabels(hash1_zero, hash2_zero);
   if (p1) {
     output.zero = crypto::XorLabels(output.zero, g_ciphertext);

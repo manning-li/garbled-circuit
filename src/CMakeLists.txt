@@ -17,6 +17,7 @@ add_executable(garbled_circuits
 
     utils/file_utils.cpp
     utils/rpc_utils.cpp
+    utils/test_utils.cpp
 
     test/rpc_client.cpp
     test/rpc_server.cpp
